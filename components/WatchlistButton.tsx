@@ -1,19 +1,18 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
+import { useWatchlist } from "@/hooks/useWatchlist";
 
-// Minimal WatchlistButton implementation to satisfy page requirements.
-// This component focuses on UI contract only. It toggles local state and
-// calls onWatchlistChange if provided. Styling hooks match globals.css.
+// WatchlistButton implementation with synchronized localStorage integration.
+// This component manages watchlist state and keeps it synchronized across components.
 
 const WatchlistButton = ({
     symbol,
-    company,
-    isInWatchlist,
     showTrashIcon = false,
     type = "button",
     onWatchlistChange,
 }: WatchlistButtonProps) => {
-    const [added, setAdded] = useState<boolean>(!!isInWatchlist);
+    const { isInWatchlist: isInWatchlistFn, toggleWatchlist } = useWatchlist();
+    const added = isInWatchlistFn(symbol);
 
     const label = useMemo(() => {
         if (type === "icon") return added ? "" : "";
@@ -21,8 +20,9 @@ const WatchlistButton = ({
     }, [added, type]);
 
     const handleClick = () => {
-        const next = !added;
-        setAdded(next);
+        const next = toggleWatchlist(symbol);
+
+        // Call optional callback
         onWatchlistChange?.(symbol, next);
     };
 

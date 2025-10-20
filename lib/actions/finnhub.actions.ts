@@ -203,3 +203,48 @@ export const searchStocks = cache(
     }
   }
 );
+
+export async function getStockQuote(
+  symbol: string
+): Promise<StockQuote | null> {
+  try {
+    const token = process.env.FINNHUB_API_KEY ?? NEXT_PUBLIC_FINNHUB_API_KEY;
+    if (!token) {
+      throw new Error("FINNHUB API key is not configured");
+    }
+
+    const url = `${FINNHUB_BASE_URL}/quote?symbol=${symbol}&token=${token}`;
+    const quote = await fetchJSON<FinnhubQuote>(url, 60); // Cache for 1 minute
+
+    if (!quote || typeof quote.c !== "number") {
+      return null;
+    }
+
+    return {
+      symbol,
+      currentPrice: quote.c,
+      change: quote.d || 0,
+      changePercent: quote.dp || 0,
+      highPrice: quote.h || 0,
+      lowPrice: quote.l || 0,
+      openPrice: quote.o || 0,
+      previousClose: quote.pc || 0,
+    };
+  } catch (error) {
+    console.error(`Error fetching quote for ${symbol}:`, error);
+    return null;
+  }
+}
+
+export async function getMultipleStockQuotes(
+  symbols: string[]
+): Promise<StockQuote[]> {
+  try {
+    const promises = symbols.map((symbol) => getStockQuote(symbol));
+    const results = await Promise.all(promises);
+    return results.filter((quote): quote is StockQuote => quote !== null);
+  } catch (error) {
+    console.error("Error fetching multiple stock quotes:", error);
+    return [];
+  }
+}

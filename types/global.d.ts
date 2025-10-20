@@ -104,8 +104,6 @@ declare global {
 
   type WatchlistButtonProps = {
     symbol: string;
-    company: string;
-    isInWatchlist: boolean;
     showTrashIcon?: boolean;
     type?: "button" | "icon";
     onWatchlistChange?: (symbol: string, isAdded: boolean) => void;
@@ -214,6 +212,27 @@ declare global {
     alertType: "upper" | "lower";
     threshold: number;
     changePercent?: number;
+  };
+
+  type FinnhubQuote = {
+    c: number; // Current price
+    d: number; // Change
+    dp: number; // Percent change
+    h: number; // High price of the day
+    l: number; // Low price of the day
+    o: number; // Open price of the day
+    pc: number; // Previous close price
+  };
+
+  type StockQuote = {
+    symbol: string;
+    currentPrice: number;
+    change: number;
+    changePercent: number;
+    highPrice: number;
+    lowPrice: number;
+    openPrice: number;
+    previousClose: number;
   };
 }
 

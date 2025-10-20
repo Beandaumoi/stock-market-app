@@ -137,3 +137,16 @@ export const getFormattedTodayDate = () =>
     day: "numeric",
     timeZone: "UTC",
   });
+
+export const getWatchlist = (): string[] => {
+  if (typeof window === "undefined") return [];
+  try {
+    return JSON.parse(localStorage.getItem("watchlist") || "[]");
+  } catch {
+    return [];
+  }
+};
+
+export const saveWatchlist = (watchlist: string[]) => {
+  localStorage.setItem("watchlist", JSON.stringify(watchlist));
+};

@@ -14,13 +14,28 @@ import { Button } from "./ui/button";
 import { LogOut } from "lucide-react";
 import NavItems from "./NavItems";
 import { signOut } from "@/lib/actions/auth.actions";
+import { useState } from "react";
+import { TailSpin } from "react-loader-spinner";
+import { useLoading } from "./LoadingProvider";
 
 const UserDropdown = ({ user, initialStocks }: { user: User, initialStocks: StockWithWatchlistStatus[] }) => {
     const router = useRouter();
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const { setLoading, setLoadingMessage } = useLoading();
 
     const handleSignOut = async () => {
-        await signOut();
-        router.push("/sign-in");
+        setIsLoggingOut(true);
+        setLoading(true);
+        setLoadingMessage("Đang đăng xuất...");
+
+        try {
+            await signOut();
+            router.push("/sign-in");
+        } catch (error) {
+            console.error("Logout error:", error);
+            setIsLoggingOut(false);
+            setLoading(false);
+        }
     }
 
     return (
@@ -58,8 +73,31 @@ const UserDropdown = ({ user, initialStocks }: { user: User, initialStocks: Stoc
                     </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-gray-600" />
-                <DropdownMenuItem className="text-gray-100 text-md font-medium focus:bg-transparent focus:text-yellow-500 transition-colors cursor-pointer" onClick={handleSignOut}>
-                    <LogOut className="h-4 w-4 mr-2 hidden sm:block" /> Logout
+                <DropdownMenuItem
+                    className="text-gray-100 text-md font-medium focus:bg-transparent focus:text-yellow-500 transition-colors cursor-pointer"
+                    onClick={handleSignOut}
+                    disabled={isLoggingOut}
+                >
+                    {isLoggingOut ? (
+                        <div className="flex items-center">
+                            <TailSpin
+                                height="16"
+                                width="16"
+                                color="#EAB308"
+                                ariaLabel="logging-out"
+                                radius="1"
+                                wrapperStyle={{}}
+                                wrapperClass="mr-2"
+                                visible={true}
+                            />
+                            Đang đăng xuất...
+                        </div>
+                    ) : (
+                        <>
+                            <LogOut className="h-4 w-4 mr-2 hidden sm:block" />
+                            Logout
+                        </>
+                    )}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="hidden sm:block bg-gray-600" />
                 <nav className="sm:hidden">
