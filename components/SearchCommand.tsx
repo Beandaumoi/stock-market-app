@@ -3,15 +3,17 @@
 import { useEffect, useState } from "react"
 import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
 import { Button } from "@/components/ui/button";
-import { Loader2, TrendingUp } from "lucide-react";
+import { Loader2, Star, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { searchStocks } from "@/lib/actions/finnhub.actions";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useWatchlist } from "@/hooks/useWatchlist";
 
 export default function SearchCommand({ renderAs = 'button', label = 'Add stock', initialStocks }: SearchCommandProps) {
-    const [open, setOpen] = useState(false)
-    const [searchTerm, setSearchTerm] = useState("")
-    const [loading, setLoading] = useState(false)
+    const [open, setOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [loading, setLoading] = useState(false);
+    const { watchlist, toggleWatchlist } = useWatchlist();
     const [stocks, setStocks] = useState<StockWithWatchlistStatus[]>(initialStocks);
 
     const isSearchMode = !!searchTerm.trim();
@@ -46,13 +48,17 @@ export default function SearchCommand({ renderAs = 'button', label = 'Add stock'
 
     useEffect(() => {
         debouncedSearch();
-    }, [searchTerm]);
+    }, [searchTerm, debouncedSearch]);
 
     const handleSelectStock = () => {
         setOpen(false);
         setSearchTerm("");
         setStocks(initialStocks);
-    }
+    };
+
+    const toggleStar = (symbol: string) => {
+        toggleWatchlist(symbol);
+    };
 
     return (
         <>
@@ -83,26 +89,36 @@ export default function SearchCommand({ renderAs = 'button', label = 'Add stock'
                                 {isSearchMode ? 'Search results' : 'Popular stocks'}
                                 {` `}({displayStocks?.length || 0})
                             </div>
-                            {displayStocks?.map((stock, i) => (
-                                <li key={stock.symbol} className="search-item">
-                                    <Link
-                                        href={`/stocks/${stock.symbol}`}
-                                        onClick={handleSelectStock}
-                                        className="search-item-link"
-                                    >
-                                        <TrendingUp className="h-4 w-4 text-gray-500" />
-                                        <div className="flex-1">
-                                            <div className="search-item-name">
-                                                {stock.name}
+                            {displayStocks?.map((stock) => {
+                                const isStarred = watchlist.includes(stock.symbol);
+                                return (
+                                    <li key={stock.symbol} className="search-item">
+                                        <Link
+                                            href={`/stocks/${stock.symbol}`}
+                                            onClick={handleSelectStock}
+                                            className="search-item-link"
+                                        >
+                                            <TrendingUp className="h-4 w-4 text-gray-500" />
+                                            <div className="flex-1">
+                                                <div className="search-item-name">
+                                                    {stock.name}
+                                                </div>
+                                                <div className="text-sm text-gray-500">
+                                                    {stock.symbol} | {stock.exchange} | {stock.type}
+                                                </div>
                                             </div>
-                                            <div className="text-sm text-gray-500">
-                                                {stock.symbol} | {stock.exchange} | {stock.type}
-                                            </div>
-                                        </div>
-                                        {/*<Star />*/}
-                                    </Link>
-                                </li>
-                            ))}
+                                            <button onClick={(e) => {
+                                                e.stopPropagation();
+                                                e.preventDefault();
+                                                toggleStar(stock.symbol);
+                                            }}
+                                                className="p-1 rounded hover:bg-gray-700">
+                                                <Star color={isStarred ? "yellow" : "gray"} fill={isStarred ? "yellow" : "none"} size={20} />
+                                            </button>
+                                        </Link>
+                                    </li>
+                                )
+                            })}
                         </ul>
                     )
                     }
